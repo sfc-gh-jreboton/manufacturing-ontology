@@ -1,0 +1,4 @@
+.DS_Store
+generated_data/
+generated_dw_data/
+__pycache__/

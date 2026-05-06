@@ -1,0 +1,608 @@
+name: manufacturing_knowledge_graph
+description: Manufacturing process knowledge graph for sheet metal processing - maps machines, materials, products, and process routes
+
+tables:
+  - name: V_MACHINE
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: V_MACHINE
+    description: "Sheet metal processing machines with capabilities and specifications"
+    dimensions:
+      - name: NODE_ID
+        expr: NODE_ID
+        data_type: STRING
+        description: Machine identifier
+        synonyms:
+          - machine_id
+      - name: NAME
+        expr: NAME
+        data_type: STRING
+        sample_values:
+          - "Hydraulic Shear"
+          - "CNC Turret Punch"
+          - "Fiber Laser Cutter"
+          - "CNC Press Brake"
+          - "Robotic MIG Welder"
+          - "Powder Coat Line"
+          - "Assembly Cell"
+        description: Machine name
+        synonyms:
+          - machine_name
+      - name: MACHINE_TYPE
+        expr: MACHINE_TYPE
+        data_type: STRING
+        sample_values:
+          - Shearing
+          - Punching
+          - Laser Cutting
+          - Bending
+          - Welding
+          - Painting
+          - Assembly
+        description: Type of operation the machine performs
+        synonyms:
+          - operation_type
+          - machine_operation
+    facts:
+      - name: CAPACITY_TONS
+        expr: CAPACITY_TONS
+        data_type: NUMBER
+        description: Maximum capacity in tons
+        synonyms:
+          - tonnage
+          - force_capacity
+      - name: PRECISION_MM
+        expr: PRECISION_MM
+        data_type: FLOAT
+        description: Precision tolerance in millimeters
+        synonyms:
+          - tolerance
+          - accuracy
+      - name: CYCLE_TIME_SEC
+        expr: CYCLE_TIME_SEC
+        data_type: INTEGER
+        description: Average cycle time in seconds
+        synonyms:
+          - processing_time
+          - machine_time
+      - name: POWER_KW
+        expr: POWER_KW
+        data_type: NUMBER
+        description: Power consumption in kilowatts
+        synonyms:
+          - energy_consumption
+          - wattage
+    primary_key:
+      columns:
+        - NODE_ID
+
+  - name: V_MATERIAL
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: V_MATERIAL
+    description: "Sheet metal materials with grades and physical properties"
+    dimensions:
+      - name: NODE_ID
+        expr: NODE_ID
+        data_type: STRING
+        description: Material identifier
+        synonyms:
+          - material_id
+      - name: NAME
+        expr: NAME
+        data_type: STRING
+        sample_values:
+          - "Mild Steel"
+          - "Stainless Steel"
+          - "Aluminum"
+          - "Galvanized Steel"
+        description: Material name
+        synonyms:
+          - material_name
+          - metal_type
+      - name: MATERIAL_GRADE
+        expr: MATERIAL_GRADE
+        data_type: STRING
+        sample_values:
+          - "A36/S235"
+          - "304/316L"
+          - "5052-H32/6061-T6"
+          - "DX51D/G90"
+        description: Material grade specification
+        synonyms:
+          - grade
+          - specification
+      - name: THICKNESS_RANGE_MM
+        expr: THICKNESS_RANGE_MM
+        data_type: STRING
+        description: Processable thickness range in mm
+        synonyms:
+          - thickness
+          - gauge_range
+    facts:
+      - name: TENSILE_STRENGTH_MPA
+        expr: TENSILE_STRENGTH_MPA
+        data_type: NUMBER
+        description: Tensile strength in megapascals
+        synonyms:
+          - strength
+          - yield_strength
+      - name: DENSITY_KG_M3
+        expr: DENSITY_KG_M3
+        data_type: NUMBER
+        description: Density in kg per cubic meter
+        synonyms:
+          - weight_density
+      - name: COST_PER_KG
+        expr: COST_PER_KG
+        data_type: FLOAT
+        description: Cost per kilogram in USD
+        synonyms:
+          - unit_cost
+          - material_cost
+          - price_per_kg
+    primary_key:
+      columns:
+        - NODE_ID
+
+  - name: V_PRODUCT
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: V_PRODUCT
+    description: "End-use products manufactured from sheet metal"
+    dimensions:
+      - name: NODE_ID
+        expr: NODE_ID
+        data_type: STRING
+        description: Product identifier
+        synonyms:
+          - product_id
+      - name: NAME
+        expr: NAME
+        data_type: STRING
+        sample_values:
+          - "Automotive Body Panels"
+          - "Structural Brackets"
+          - "HVAC Ductwork"
+          - "Electronics Enclosures"
+        description: Product name
+        synonyms:
+          - product_name
+      - name: END_USE_CATEGORY
+        expr: END_USE_CATEGORY
+        data_type: STRING
+        sample_values:
+          - Automotive
+          - Construction
+          - HVAC
+          - Electronics Enclosures
+        description: End-use application category
+        synonyms:
+          - application
+          - use_case
+          - category
+      - name: INDUSTRY
+        expr: INDUSTRY
+        data_type: STRING
+        sample_values:
+          - Automotive
+          - Construction
+          - "Building Services"
+          - Electronics
+        description: Target industry
+        synonyms:
+          - sector
+          - market
+      - name: QUALITY_STANDARD
+        expr: QUALITY_STANDARD
+        data_type: STRING
+        sample_values:
+          - "IATF 16949"
+          - "ISO 3834"
+          - SMACNA
+          - "IEC 62368"
+        description: Required quality certification
+        synonyms:
+          - certification
+          - standard
+    facts:
+      - name: TYPICAL_BATCH_SIZE
+        expr: TYPICAL_BATCH_SIZE
+        data_type: INTEGER
+        description: Typical production batch size
+        synonyms:
+          - batch_size
+          - lot_size
+          - production_quantity
+    primary_key:
+      columns:
+        - NODE_ID
+
+  - name: V_PROCESS_ROUTE
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: V_PROCESS_ROUTE
+    description: "End-to-end manufacturing process routes defining machine sequences for material-product combinations"
+    dimensions:
+      - name: NODE_ID
+        expr: NODE_ID
+        data_type: STRING
+        description: Process route identifier
+        synonyms:
+          - route_id
+      - name: NAME
+        expr: NAME
+        data_type: STRING
+        sample_values:
+          - "Auto Panel - Mild Steel"
+          - "Structural Bracket - Galvanized"
+          - "HVAC Duct - Galvanized"
+          - "Enclosure - Aluminum"
+        description: Process route name
+        synonyms:
+          - route_name
+          - process_name
+      - name: ROUTE_CODE
+        expr: ROUTE_CODE
+        data_type: STRING
+        description: Unique route code identifier
+        synonyms:
+          - code
+          - route_number
+      - name: COMPLEXITY
+        expr: COMPLEXITY
+        data_type: STRING
+        sample_values:
+          - Simple
+          - Medium
+          - Complex
+        description: Route complexity level
+        synonyms:
+          - difficulty
+          - complexity_level
+    facts:
+      - name: TOTAL_STEPS
+        expr: TOTAL_STEPS
+        data_type: INTEGER
+        description: Number of processing steps in route
+        synonyms:
+          - step_count
+          - number_of_steps
+      - name: AVG_CYCLE_TIME_MIN
+        expr: AVG_CYCLE_TIME_MIN
+        data_type: FLOAT
+        description: Average total cycle time in minutes
+        synonyms:
+          - cycle_time
+          - processing_time
+          - lead_time
+      - name: YIELD_PCT
+        expr: YIELD_PCT
+        data_type: FLOAT
+        description: Process yield percentage
+        synonyms:
+          - yield
+          - efficiency
+          - success_rate
+    primary_key:
+      columns:
+        - NODE_ID
+
+  - name: V_ROUTE_USES_MACHINE
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: V_ROUTE_USES_MACHINE
+    description: "Relationship between process routes and machines used at each step"
+    dimensions:
+      - name: ROUTE_ID
+        expr: ROUTE_ID
+        data_type: STRING
+        description: Process route identifier
+      - name: MACHINE_ID
+        expr: MACHINE_ID
+        data_type: STRING
+        description: Machine identifier
+      - name: OPERATION
+        expr: OPERATION
+        data_type: STRING
+        description: Operation performed at this step
+        synonyms:
+          - process_operation
+          - step_operation
+    facts:
+      - name: STEP_NUMBER
+        expr: STEP_NUMBER
+        data_type: INTEGER
+        description: Step order in the route
+        synonyms:
+          - sequence_number
+          - step_order
+      - name: DURATION_SEC
+        expr: DURATION_SEC
+        data_type: INTEGER
+        description: Duration of this step in seconds
+        synonyms:
+          - step_time
+          - processing_duration
+    primary_key:
+      columns:
+        - ROUTE_ID
+        - MACHINE_ID
+        - STEP_NUMBER
+
+  - name: V_ROUTE_PROCESSES_MATERIAL
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: V_ROUTE_PROCESSES_MATERIAL
+    description: "Relationship between process routes and materials they process"
+    dimensions:
+      - name: ROUTE_ID
+        expr: ROUTE_ID
+        data_type: STRING
+        description: Process route identifier
+      - name: MATERIAL_ID
+        expr: MATERIAL_ID
+        data_type: STRING
+        description: Material identifier
+    facts:
+      - name: THICKNESS_MM
+        expr: THICKNESS_MM
+        data_type: FLOAT
+        description: Material thickness used in this route (mm)
+        synonyms:
+          - sheet_thickness
+          - gauge
+      - name: MAX_WIDTH_MM
+        expr: MAX_WIDTH_MM
+        data_type: NUMBER
+        description: Maximum sheet width for this route (mm)
+        synonyms:
+          - width
+          - sheet_width
+    primary_key:
+      columns:
+        - ROUTE_ID
+        - MATERIAL_ID
+
+  - name: V_ROUTE_PRODUCES
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: V_ROUTE_PRODUCES
+    description: "Relationship between process routes and products they produce"
+    dimensions:
+      - name: ROUTE_ID
+        expr: ROUTE_ID
+        data_type: STRING
+        description: Process route identifier
+      - name: PRODUCT_ID
+        expr: PRODUCT_ID
+        data_type: STRING
+        description: Product identifier
+    facts:
+      - name: OUTPUT_QTY
+        expr: OUTPUT_QTY
+        data_type: INTEGER
+        description: Output quantity per batch
+        synonyms:
+          - production_quantity
+          - units_produced
+      - name: SCRAP_PCT
+        expr: SCRAP_PCT
+        data_type: FLOAT
+        description: Scrap percentage
+        synonyms:
+          - waste_rate
+          - defect_rate
+          - scrap_rate
+    primary_key:
+      columns:
+        - ROUTE_ID
+        - PRODUCT_ID
+
+  - name: V_MACHINE_COMPATIBLE_MATERIAL
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: V_MACHINE_COMPATIBLE_MATERIAL
+    description: "Machine-material compatibility showing which machines can process which materials"
+    dimensions:
+      - name: MACHINE_ID
+        expr: MACHINE_ID
+        data_type: STRING
+        description: Machine identifier
+      - name: MATERIAL_ID
+        expr: MATERIAL_ID
+        data_type: STRING
+        description: Material identifier
+      - name: FEED_RATE
+        expr: FEED_RATE
+        data_type: STRING
+        sample_values:
+          - high
+          - medium
+          - slow
+          - fast
+          - variable
+          - continuous
+        description: Feed rate category for this combination
+        synonyms:
+          - speed
+          - processing_speed
+    facts:
+      - name: MAX_THICKNESS_MM
+        expr: MAX_THICKNESS_MM
+        data_type: FLOAT
+        description: Maximum processable thickness for this machine-material combination
+        synonyms:
+          - thickness_limit
+          - max_gauge
+    primary_key:
+      columns:
+        - MACHINE_ID
+        - MATERIAL_ID
+
+relationships:
+  - name: route_to_machine
+    left_table: V_ROUTE_USES_MACHINE
+    right_table: V_MACHINE
+    relationship_columns:
+      - left_column: MACHINE_ID
+        right_column: NODE_ID
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: route_link_to_route
+    left_table: V_ROUTE_USES_MACHINE
+    right_table: V_PROCESS_ROUTE
+    relationship_columns:
+      - left_column: ROUTE_ID
+        right_column: NODE_ID
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: route_material_to_material
+    left_table: V_ROUTE_PROCESSES_MATERIAL
+    right_table: V_MATERIAL
+    relationship_columns:
+      - left_column: MATERIAL_ID
+        right_column: NODE_ID
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: route_material_to_route
+    left_table: V_ROUTE_PROCESSES_MATERIAL
+    right_table: V_PROCESS_ROUTE
+    relationship_columns:
+      - left_column: ROUTE_ID
+        right_column: NODE_ID
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: route_product_to_product
+    left_table: V_ROUTE_PRODUCES
+    right_table: V_PRODUCT
+    relationship_columns:
+      - left_column: PRODUCT_ID
+        right_column: NODE_ID
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: route_product_to_route
+    left_table: V_ROUTE_PRODUCES
+    right_table: V_PROCESS_ROUTE
+    relationship_columns:
+      - left_column: ROUTE_ID
+        right_column: NODE_ID
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: compatibility_to_machine
+    left_table: V_MACHINE_COMPATIBLE_MATERIAL
+    right_table: V_MACHINE
+    relationship_columns:
+      - left_column: MACHINE_ID
+        right_column: NODE_ID
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: compatibility_to_material
+    left_table: V_MACHINE_COMPATIBLE_MATERIAL
+    right_table: V_MATERIAL
+    relationship_columns:
+      - left_column: MATERIAL_ID
+        right_column: NODE_ID
+    join_type: left_outer
+    relationship_type: many_to_one
+
+verified_queries:
+  - name: machines_for_product
+    question: "What machines are needed to produce Automotive Body Panels?"
+    sql: |
+      SELECT DISTINCT
+        m.NAME as machine_name,
+        m.MACHINE_TYPE,
+        rum.STEP_NUMBER,
+        rum.OPERATION
+      FROM V_ROUTE_USES_MACHINE rum
+      JOIN V_MACHINE m ON rum.MACHINE_ID = m.NODE_ID
+      JOIN V_ROUTE_PRODUCES rp ON rum.ROUTE_ID = rp.ROUTE_ID
+      JOIN V_PRODUCT p ON rp.PRODUCT_ID = p.NODE_ID
+      WHERE p.NAME = 'Automotive Body Panels'
+      ORDER BY rum.STEP_NUMBER
+    verified_by: Manufacturing KG Model
+    verified_at: 1746200000
+
+  - name: routes_for_material
+    question: "What process routes use Stainless Steel?"
+    sql: |
+      SELECT
+        r.NAME as route_name,
+        r.COMPLEXITY,
+        r.TOTAL_STEPS,
+        r.YIELD_PCT,
+        rpm.THICKNESS_MM
+      FROM V_ROUTE_PROCESSES_MATERIAL rpm
+      JOIN V_PROCESS_ROUTE r ON rpm.ROUTE_ID = r.NODE_ID
+      JOIN V_MATERIAL mat ON rpm.MATERIAL_ID = mat.NODE_ID
+      WHERE mat.NAME = 'Stainless Steel'
+      ORDER BY r.NAME
+    verified_by: Manufacturing KG Model
+    verified_at: 1746200000
+
+  - name: machine_utilization
+    question: "Which machines are used in the most process routes?"
+    sql: |
+      SELECT
+        m.NAME as machine_name,
+        m.MACHINE_TYPE,
+        COUNT(DISTINCT rum.ROUTE_ID) as routes_using_machine,
+        AVG(rum.DURATION_SEC) as avg_duration_sec
+      FROM V_ROUTE_USES_MACHINE rum
+      JOIN V_MACHINE m ON rum.MACHINE_ID = m.NODE_ID
+      GROUP BY m.NAME, m.MACHINE_TYPE
+      ORDER BY routes_using_machine DESC
+    verified_by: Manufacturing KG Model
+    verified_at: 1746200000
+
+  - name: material_machine_compatibility
+    question: "Which machines can process Aluminum and what is the max thickness?"
+    sql: |
+      SELECT
+        m.NAME as machine_name,
+        m.MACHINE_TYPE,
+        cm.MAX_THICKNESS_MM,
+        cm.FEED_RATE
+      FROM V_MACHINE_COMPATIBLE_MATERIAL cm
+      JOIN V_MACHINE m ON cm.MACHINE_ID = m.NODE_ID
+      JOIN V_MATERIAL mat ON cm.MATERIAL_ID = mat.NODE_ID
+      WHERE mat.NAME = 'Aluminum'
+      ORDER BY cm.MAX_THICKNESS_MM DESC
+    verified_by: Manufacturing KG Model
+    verified_at: 1746200000
+
+  - name: route_comparison
+    question: "Compare all routes by yield and cycle time"
+    sql: |
+      SELECT
+        r.NAME as route_name,
+        r.COMPLEXITY,
+        r.TOTAL_STEPS,
+        r.AVG_CYCLE_TIME_MIN,
+        r.YIELD_PCT,
+        mat.NAME as material,
+        p.NAME as product
+      FROM V_PROCESS_ROUTE r
+      JOIN V_ROUTE_PROCESSES_MATERIAL rpm ON r.NODE_ID = rpm.ROUTE_ID
+      JOIN V_MATERIAL mat ON rpm.MATERIAL_ID = mat.NODE_ID
+      JOIN V_ROUTE_PRODUCES rp ON r.NODE_ID = rp.ROUTE_ID
+      JOIN V_PRODUCT p ON rp.PRODUCT_ID = p.NODE_ID
+      ORDER BY r.YIELD_PCT DESC
+    verified_by: Manufacturing KG Model
+    verified_at: 1746200000

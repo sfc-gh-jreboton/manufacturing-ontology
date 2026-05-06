@@ -1,0 +1,1175 @@
+name: manufacturing_analytics
+description: "Manufacturing analytics star schema - machine telemetry, production runs, orders, purchases, and quality inspections for sheet metal processing"
+
+tables:
+  - name: FACT_MACHINE_TELEMETRY
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: FACT_MACHINE_TELEMETRY
+    description: "Machine telemetry readings every 5 minutes - OEE, vibration, temperature, energy, status"
+    dimensions:
+      - name: TELEMETRY_SK
+        expr: TELEMETRY_SK
+        data_type: INTEGER
+        description: Telemetry reading surrogate key
+      - name: TIMESTAMP
+        expr: TIMESTAMP
+        data_type: STRING
+        description: Reading timestamp
+        synonyms:
+          - reading_time
+          - event_time
+      - name: STATUS
+        expr: STATUS
+        data_type: STRING
+        sample_values:
+          - RUNNING
+          - IDLE
+          - SETUP
+          - ALARM
+        description: Machine status at time of reading
+        synonyms:
+          - machine_status
+          - state
+      - name: ERROR_CODE
+        expr: ERROR_CODE
+        data_type: STRING
+        sample_values:
+          - "E001-OverTemp"
+          - "E002-Vibration"
+          - "E004-ToolWear"
+        description: Error code if alarm state
+        synonyms:
+          - fault_code
+          - alarm_code
+      - name: DATE_SK
+        expr: DATE_SK
+        data_type: INTEGER
+        description: Date surrogate key
+      - name: MACHINE_SK
+        expr: MACHINE_SK
+        data_type: INTEGER
+        description: Machine surrogate key
+      - name: SHIFT_SK
+        expr: SHIFT_SK
+        data_type: INTEGER
+        description: Shift surrogate key
+    facts:
+      - name: OEE_PCT
+        expr: OEE_PCT
+        data_type: FLOAT
+        description: Overall Equipment Effectiveness percentage
+        synonyms:
+          - oee
+          - equipment_effectiveness
+      - name: AVAILABILITY_PCT
+        expr: AVAILABILITY_PCT
+        data_type: FLOAT
+        description: Machine availability percentage
+        synonyms:
+          - uptime
+          - availability
+      - name: PERFORMANCE_PCT
+        expr: PERFORMANCE_PCT
+        data_type: FLOAT
+        description: Performance rate percentage
+      - name: QUALITY_PCT
+        expr: QUALITY_PCT
+        data_type: FLOAT
+        description: Quality rate percentage
+      - name: CYCLE_COUNT
+        expr: CYCLE_COUNT
+        data_type: INTEGER
+        description: Number of cycles in this period
+        synonyms:
+          - cycles
+          - parts_attempted
+      - name: GOOD_PARTS
+        expr: GOOD_PARTS
+        data_type: INTEGER
+        description: Parts passing quality
+      - name: REJECT_PARTS
+        expr: REJECT_PARTS
+        data_type: INTEGER
+        description: Parts rejected
+        synonyms:
+          - bad_parts
+          - defects
+      - name: TEMPERATURE_C
+        expr: TEMPERATURE_C
+        data_type: FLOAT
+        description: Machine temperature in Celsius
+        synonyms:
+          - temp
+          - temperature
+      - name: VIBRATION_MM_S
+        expr: VIBRATION_MM_S
+        data_type: FLOAT
+        description: Vibration level in mm/s
+        synonyms:
+          - vibration
+          - vib_level
+      - name: SPINDLE_LOAD_PCT
+        expr: SPINDLE_LOAD_PCT
+        data_type: FLOAT
+        description: Spindle load percentage
+      - name: KWH_CONSUMED
+        expr: KWH_CONSUMED
+        data_type: FLOAT
+        description: Energy consumed in kilowatt-hours
+        synonyms:
+          - energy
+          - power_consumption
+          - electricity
+      - name: COMPRESSED_AIR_M3
+        expr: COMPRESSED_AIR_M3
+        data_type: FLOAT
+        description: Compressed air usage in cubic meters
+      - name: DOWNTIME_MINUTES
+        expr: DOWNTIME_MINUTES
+        data_type: INTEGER
+        description: Minutes of unplanned downtime
+        synonyms:
+          - downtime
+          - lost_time
+    primary_key:
+      columns:
+        - TELEMETRY_SK
+
+  - name: FACT_PRODUCTION_RUN
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: FACT_PRODUCTION_RUN
+    description: "Production run records - batch quantities, yields, scrap, cycle times per machine"
+    dimensions:
+      - name: RUN_SK
+        expr: RUN_SK
+        data_type: INTEGER
+        description: Production run surrogate key
+      - name: BATCH_ID
+        expr: BATCH_ID
+        data_type: STRING
+        description: Batch identifier
+        synonyms:
+          - lot_number
+          - batch_number
+      - name: RUN_START
+        expr: RUN_START
+        data_type: STRING
+        description: Run start timestamp
+      - name: RUN_END
+        expr: RUN_END
+        data_type: STRING
+        description: Run end timestamp
+      - name: SCRAP_REASON
+        expr: SCRAP_REASON
+        data_type: STRING
+        sample_values:
+          - "Operator Error"
+          - "Tool Wear"
+          - "Material Defect"
+          - "Setup Error"
+          - "Machine Fault"
+        description: Reason for scrap
+        synonyms:
+          - waste_reason
+          - reject_reason
+      - name: OPERATOR_ID
+        expr: OPERATOR_ID
+        data_type: STRING
+        description: Operator identifier
+        synonyms:
+          - operator
+          - worker
+      - name: DATE_SK
+        expr: DATE_SK
+        data_type: INTEGER
+        description: Date surrogate key
+      - name: MACHINE_SK
+        expr: MACHINE_SK
+        data_type: INTEGER
+        description: Machine surrogate key
+      - name: MATERIAL_SK
+        expr: MATERIAL_SK
+        data_type: INTEGER
+        description: Material surrogate key
+      - name: PRODUCT_SK
+        expr: PRODUCT_SK
+        data_type: INTEGER
+        description: Product surrogate key
+      - name: SHIFT_SK
+        expr: SHIFT_SK
+        data_type: INTEGER
+        description: Shift surrogate key
+    facts:
+      - name: PLANNED_QTY
+        expr: PLANNED_QTY
+        data_type: INTEGER
+        description: Planned production quantity
+        synonyms:
+          - target_quantity
+          - planned_output
+      - name: ACTUAL_QTY
+        expr: ACTUAL_QTY
+        data_type: INTEGER
+        description: Actual quantity produced
+        synonyms:
+          - output
+          - produced
+      - name: GOOD_QTY
+        expr: GOOD_QTY
+        data_type: INTEGER
+        description: Good parts produced
+        synonyms:
+          - yield
+          - good_output
+      - name: SCRAP_QTY
+        expr: SCRAP_QTY
+        data_type: INTEGER
+        description: Scrapped parts count
+        synonyms:
+          - waste
+          - rejects
+          - scrap
+      - name: REWORK_QTY
+        expr: REWORK_QTY
+        data_type: INTEGER
+        description: Parts requiring rework
+        synonyms:
+          - rework
+      - name: CYCLE_TIME_SEC
+        expr: CYCLE_TIME_SEC
+        data_type: FLOAT
+        description: Average cycle time in seconds
+        synonyms:
+          - takt_time
+          - cycle_time
+      - name: SETUP_TIME_MIN
+        expr: SETUP_TIME_MIN
+        data_type: FLOAT
+        description: Setup/changeover time in minutes
+        synonyms:
+          - changeover_time
+          - setup
+      - name: RUN_TIME_MIN
+        expr: RUN_TIME_MIN
+        data_type: FLOAT
+        description: Total run time in minutes
+        synonyms:
+          - production_time
+          - run_time
+      - name: DOWNTIME_MIN
+        expr: DOWNTIME_MIN
+        data_type: FLOAT
+        description: Unplanned downtime in minutes
+        synonyms:
+          - lost_time
+          - downtime
+    primary_key:
+      columns:
+        - RUN_SK
+
+  - name: FACT_ORDER
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: FACT_ORDER
+    description: "Customer order line items with pricing, delivery performance, and returns"
+    dimensions:
+      - name: ORDER_SK
+        expr: ORDER_SK
+        data_type: INTEGER
+        description: Order line surrogate key
+      - name: ORDER_NUMBER
+        expr: ORDER_NUMBER
+        data_type: STRING
+        description: Sales order number
+        synonyms:
+          - so_number
+          - order_id
+      - name: LINE_ITEM
+        expr: LINE_ITEM
+        data_type: INTEGER
+        description: Line item number within order
+      - name: STATUS
+        expr: STATUS
+        data_type: STRING
+        sample_values:
+          - Open
+          - "In Production"
+          - Shipped
+          - Delivered
+          - Closed
+        description: Order status
+        synonyms:
+          - order_status
+      - name: PRIORITY
+        expr: PRIORITY
+        data_type: STRING
+        sample_values:
+          - Standard
+          - Rush
+          - Critical
+        description: Order priority
+      - name: PROMISED_DATE
+        expr: PROMISED_DATE
+        data_type: STRING
+        description: Promised delivery date
+      - name: ACTUAL_SHIP_DATE
+        expr: ACTUAL_SHIP_DATE
+        data_type: STRING
+        description: Actual ship date
+      - name: ON_TIME_FLAG
+        expr: ON_TIME_FLAG
+        data_type: BOOLEAN
+        description: Whether order shipped on time
+        synonyms:
+          - on_time
+          - otif
+      - name: RETURN_FLAG
+        expr: RETURN_FLAG
+        data_type: BOOLEAN
+        description: Whether order was returned
+      - name: RETURN_REASON
+        expr: RETURN_REASON
+        data_type: STRING
+        sample_values:
+          - Defective
+          - "Wrong Item"
+          - Damaged
+          - Quality
+        description: Reason for return if applicable
+      - name: ORDER_DATE_SK
+        expr: ORDER_DATE_SK
+        data_type: INTEGER
+        description: Order date surrogate key
+      - name: SHIP_DATE_SK
+        expr: SHIP_DATE_SK
+        data_type: INTEGER
+        description: Ship date surrogate key
+      - name: CUSTOMER_SK
+        expr: CUSTOMER_SK
+        data_type: INTEGER
+        description: Customer surrogate key
+      - name: PRODUCT_SK
+        expr: PRODUCT_SK
+        data_type: INTEGER
+        description: Product surrogate key
+    facts:
+      - name: QUANTITY
+        expr: QUANTITY
+        data_type: INTEGER
+        description: Order line quantity
+        synonyms:
+          - qty
+          - units
+          - order_quantity
+      - name: UNIT_PRICE_USD
+        expr: UNIT_PRICE_USD
+        data_type: FLOAT
+        description: Unit price in USD
+        synonyms:
+          - price
+          - unit_price
+      - name: LINE_TOTAL_USD
+        expr: LINE_TOTAL_USD
+        data_type: FLOAT
+        description: Line total in USD (qty x price - discount)
+        synonyms:
+          - revenue
+          - line_value
+          - order_value
+          - sales
+      - name: DISCOUNT_PCT
+        expr: DISCOUNT_PCT
+        data_type: FLOAT
+        description: Discount percentage applied
+        synonyms:
+          - discount
+      - name: FREIGHT_COST_USD
+        expr: FREIGHT_COST_USD
+        data_type: FLOAT
+        description: Freight/shipping cost in USD
+        synonyms:
+          - shipping_cost
+          - freight
+    primary_key:
+      columns:
+        - ORDER_SK
+
+  - name: FACT_PURCHASE
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: FACT_PURCHASE
+    description: "Purchase orders from suppliers - material procurement with costs, lead times, quality"
+    dimensions:
+      - name: PURCHASE_SK
+        expr: PURCHASE_SK
+        data_type: INTEGER
+        description: Purchase surrogate key
+      - name: PO_NUMBER
+        expr: PO_NUMBER
+        data_type: STRING
+        description: Purchase order number
+        synonyms:
+          - po
+          - purchase_order
+      - name: STATUS
+        expr: STATUS
+        data_type: STRING
+        sample_values:
+          - Received
+          - "In Transit"
+          - Inspecting
+        description: PO status
+      - name: QUALITY_RESULT
+        expr: QUALITY_RESULT
+        data_type: STRING
+        sample_values:
+          - Pass
+          - Conditional
+          - Fail
+        description: Incoming quality inspection result
+      - name: ON_TIME_FLAG
+        expr: ON_TIME_FLAG
+        data_type: BOOLEAN
+        description: Whether delivery was on time
+        synonyms:
+          - on_time_delivery
+      - name: ORDER_DATE_SK
+        expr: ORDER_DATE_SK
+        data_type: INTEGER
+        description: PO date surrogate key
+      - name: RECEIVE_DATE_SK
+        expr: RECEIVE_DATE_SK
+        data_type: INTEGER
+        description: Receive date surrogate key
+      - name: SUPPLIER_SK
+        expr: SUPPLIER_SK
+        data_type: INTEGER
+        description: Supplier surrogate key
+      - name: MATERIAL_SK
+        expr: MATERIAL_SK
+        data_type: INTEGER
+        description: Material surrogate key
+    facts:
+      - name: QUANTITY_TONS
+        expr: QUANTITY_TONS
+        data_type: FLOAT
+        description: Quantity ordered in tons
+        synonyms:
+          - quantity
+          - tonnage
+      - name: UNIT_PRICE_PER_TON
+        expr: UNIT_PRICE_PER_TON
+        data_type: FLOAT
+        description: Price per ton in USD
+        synonyms:
+          - price_per_ton
+          - unit_cost
+      - name: TOTAL_VALUE_USD
+        expr: TOTAL_VALUE_USD
+        data_type: FLOAT
+        description: Total PO value in USD
+        synonyms:
+          - po_value
+          - purchase_value
+          - cost
+      - name: FREIGHT_COST_USD
+        expr: FREIGHT_COST_USD
+        data_type: FLOAT
+        description: Freight cost in USD
+      - name: LEAD_TIME_ACTUAL_DAYS
+        expr: LEAD_TIME_ACTUAL_DAYS
+        data_type: INTEGER
+        description: Actual lead time in days
+        synonyms:
+          - lead_time
+          - delivery_days
+    primary_key:
+      columns:
+        - PURCHASE_SK
+
+  - name: FACT_QUALITY
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: FACT_QUALITY
+    description: "Quality inspection results - pass/fail, defect types, root cause analysis"
+    dimensions:
+      - name: QUALITY_SK
+        expr: QUALITY_SK
+        data_type: INTEGER
+        description: Quality record surrogate key
+      - name: INSPECTION_TYPE
+        expr: INSPECTION_TYPE
+        data_type: STRING
+        sample_values:
+          - "In-Process"
+          - Final
+          - Receiving
+          - "First Article"
+        description: Type of quality inspection
+      - name: RESULT
+        expr: RESULT
+        data_type: STRING
+        sample_values:
+          - PASS
+          - FAIL
+        description: Inspection result
+        synonyms:
+          - pass_fail
+          - outcome
+      - name: DEFECT_TYPE
+        expr: DEFECT_TYPE
+        data_type: STRING
+        sample_values:
+          - Dimensional
+          - "Surface Finish"
+          - Burr
+          - Crack
+          - "Weld Defect"
+        description: Type of defect found
+        synonyms:
+          - defect
+          - failure_mode
+      - name: IN_SPEC
+        expr: IN_SPEC
+        data_type: BOOLEAN
+        description: Whether measurement is within tolerance
+      - name: BATCH_ID
+        expr: BATCH_ID
+        data_type: STRING
+        description: Batch being inspected
+      - name: ROOT_CAUSE
+        expr: ROOT_CAUSE
+        data_type: STRING
+        sample_values:
+          - "Tool Wear"
+          - Setup
+          - Material
+          - Operator
+          - Machine
+        description: Root cause of defect
+        synonyms:
+          - cause
+          - failure_cause
+      - name: CORRECTIVE_ACTION
+        expr: CORRECTIVE_ACTION
+        data_type: STRING
+        sample_values:
+          - "Tool Change"
+          - Recalibrate
+          - Retrain
+          - "Adjust Parameters"
+        description: Corrective action taken
+      - name: DATE_SK
+        expr: DATE_SK
+        data_type: INTEGER
+        description: Date surrogate key
+      - name: MACHINE_SK
+        expr: MACHINE_SK
+        data_type: INTEGER
+        description: Machine surrogate key
+      - name: MATERIAL_SK
+        expr: MATERIAL_SK
+        data_type: INTEGER
+        description: Material surrogate key
+      - name: PRODUCT_SK
+        expr: PRODUCT_SK
+        data_type: INTEGER
+        description: Product surrogate key
+    facts:
+      - name: MEASUREMENT_MM
+        expr: MEASUREMENT_MM
+        data_type: FLOAT
+        description: Actual measurement deviation in mm
+      - name: TOLERANCE_MM
+        expr: TOLERANCE_MM
+        data_type: FLOAT
+        description: Tolerance limit in mm
+      - name: SCRAP_QTY
+        expr: SCRAP_QTY
+        data_type: INTEGER
+        description: Parts scrapped
+        synonyms:
+          - scrap
+          - waste
+      - name: REWORK_QTY
+        expr: REWORK_QTY
+        data_type: INTEGER
+        description: Parts reworked
+        synonyms:
+          - rework
+    primary_key:
+      columns:
+        - QUALITY_SK
+
+  - name: DIM_MACHINE
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: DIM_MACHINE
+    description: "Machine dimension - equipment specifications and capabilities"
+    dimensions:
+      - name: MACHINE_SK
+        expr: MACHINE_SK
+        data_type: INTEGER
+        description: Machine surrogate key
+      - name: MACHINE_ID
+        expr: MACHINE_ID
+        data_type: STRING
+        description: Machine business ID
+      - name: MACHINE_NAME
+        expr: MACHINE_NAME
+        data_type: STRING
+        sample_values:
+          - "Hydraulic Shear"
+          - "CNC Turret Punch"
+          - "Fiber Laser Cutter"
+          - "CNC Press Brake"
+          - "Robotic MIG Welder"
+          - "Powder Coat Line"
+          - "Assembly Cell"
+        description: Machine name
+        synonyms:
+          - machine
+          - equipment
+      - name: MACHINE_TYPE
+        expr: MACHINE_TYPE
+        data_type: STRING
+        sample_values:
+          - Shearing
+          - Punching
+          - "Laser Cutting"
+          - Bending
+          - Welding
+          - Painting
+          - Assembly
+        description: Type of operation
+        synonyms:
+          - operation_type
+          - process_type
+      - name: MANUFACTURER
+        expr: MANUFACTURER
+        data_type: STRING
+        description: Equipment manufacturer
+      - name: MODEL_NUMBER
+        expr: MODEL_NUMBER
+        data_type: STRING
+        description: Model number
+    facts:
+      - name: CAPACITY_TONS
+        expr: CAPACITY_TONS
+        data_type: NUMBER
+        description: Max force capacity in tons
+      - name: PRECISION_MM
+        expr: PRECISION_MM
+        data_type: FLOAT
+        description: Precision tolerance in mm
+      - name: POWER_KW
+        expr: POWER_KW
+        data_type: NUMBER
+        description: Power rating in kilowatts
+    primary_key:
+      columns:
+        - MACHINE_SK
+
+  - name: DIM_MATERIAL
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: DIM_MATERIAL
+    description: "Material dimension - sheet metal types and properties"
+    dimensions:
+      - name: MATERIAL_SK
+        expr: MATERIAL_SK
+        data_type: INTEGER
+        description: Material surrogate key
+      - name: MATERIAL_NAME
+        expr: MATERIAL_NAME
+        data_type: STRING
+        sample_values:
+          - "Mild Steel"
+          - "Stainless Steel"
+          - Aluminum
+          - "Galvanized Steel"
+        description: Material name
+        synonyms:
+          - material
+          - metal
+      - name: MATERIAL_GRADE
+        expr: MATERIAL_GRADE
+        data_type: STRING
+        description: Material grade specification
+        synonyms:
+          - grade
+          - spec
+    facts:
+      - name: TENSILE_STRENGTH_MPA
+        expr: TENSILE_STRENGTH_MPA
+        data_type: NUMBER
+        description: Tensile strength in MPa
+      - name: COST_PER_KG
+        expr: COST_PER_KG
+        data_type: FLOAT
+        description: Material cost per kg in USD
+        synonyms:
+          - material_cost
+          - unit_cost
+    primary_key:
+      columns:
+        - MATERIAL_SK
+
+  - name: DIM_PRODUCT
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: DIM_PRODUCT
+    description: "Product dimension - end-use categories and industries"
+    dimensions:
+      - name: PRODUCT_SK
+        expr: PRODUCT_SK
+        data_type: INTEGER
+        description: Product surrogate key
+      - name: PRODUCT_NAME
+        expr: PRODUCT_NAME
+        data_type: STRING
+        sample_values:
+          - "Automotive Body Panels"
+          - "Structural Brackets"
+          - "HVAC Ductwork"
+          - "Electronics Enclosures"
+        description: Product name
+        synonyms:
+          - product
+      - name: END_USE_CATEGORY
+        expr: END_USE_CATEGORY
+        data_type: STRING
+        description: End-use application
+        synonyms:
+          - category
+          - application
+      - name: INDUSTRY
+        expr: INDUSTRY
+        data_type: STRING
+        description: Target industry
+      - name: QUALITY_STANDARD
+        expr: QUALITY_STANDARD
+        data_type: STRING
+        description: Required quality standard
+    primary_key:
+      columns:
+        - PRODUCT_SK
+
+  - name: DIM_CUSTOMER
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: DIM_CUSTOMER
+    description: "Customer dimension - buyers of manufactured products"
+    dimensions:
+      - name: CUSTOMER_SK
+        expr: CUSTOMER_SK
+        data_type: INTEGER
+        description: Customer surrogate key
+      - name: CUSTOMER_NAME
+        expr: CUSTOMER_NAME
+        data_type: STRING
+        description: Customer name
+        synonyms:
+          - customer
+          - buyer
+      - name: REGION
+        expr: REGION
+        data_type: STRING
+        sample_values:
+          - "North America"
+          - Europe
+          - "Asia Pacific"
+        description: Customer region
+      - name: COUNTRY
+        expr: COUNTRY
+        data_type: STRING
+        description: Customer country
+      - name: INDUSTRY
+        expr: INDUSTRY
+        data_type: STRING
+        description: Customer industry
+      - name: CUSTOMER_TIER
+        expr: CUSTOMER_TIER
+        data_type: STRING
+        sample_values:
+          - Platinum
+          - Gold
+          - Silver
+          - Bronze
+        description: Customer tier/segment
+        synonyms:
+          - tier
+          - segment
+    facts:
+      - name: CREDIT_LIMIT_USD
+        expr: CREDIT_LIMIT_USD
+        data_type: NUMBER
+        description: Credit limit in USD
+    primary_key:
+      columns:
+        - CUSTOMER_SK
+
+  - name: DIM_SUPPLIER
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: DIM_SUPPLIER
+    description: "Supplier dimension - raw material suppliers"
+    dimensions:
+      - name: SUPPLIER_SK
+        expr: SUPPLIER_SK
+        data_type: INTEGER
+        description: Supplier surrogate key
+      - name: SUPPLIER_NAME
+        expr: SUPPLIER_NAME
+        data_type: STRING
+        description: Supplier name
+        synonyms:
+          - supplier
+          - vendor
+      - name: REGION
+        expr: REGION
+        data_type: STRING
+        description: Supplier region
+      - name: COUNTRY
+        expr: COUNTRY
+        data_type: STRING
+        description: Supplier country
+      - name: CERTIFIED_ISO
+        expr: CERTIFIED_ISO
+        data_type: BOOLEAN
+        description: ISO certified flag
+    facts:
+      - name: LEAD_TIME_DAYS
+        expr: LEAD_TIME_DAYS
+        data_type: INTEGER
+        description: Standard lead time in days
+        synonyms:
+          - lead_time
+      - name: QUALITY_RATING
+        expr: QUALITY_RATING
+        data_type: FLOAT
+        description: Quality rating (1-5)
+      - name: ON_TIME_DELIVERY_PCT
+        expr: ON_TIME_DELIVERY_PCT
+        data_type: FLOAT
+        description: On-time delivery percentage
+        synonyms:
+          - otd
+          - delivery_performance
+    primary_key:
+      columns:
+        - SUPPLIER_SK
+
+  - name: DIM_DATE
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: DIM_DATE
+    description: "Date dimension - calendar and fiscal periods"
+    dimensions:
+      - name: DATE_SK
+        expr: DATE_SK
+        data_type: INTEGER
+        description: Date surrogate key (YYYYMMDD format)
+      - name: FULL_DATE
+        expr: FULL_DATE
+        data_type: STRING
+        description: Full date
+        synonyms:
+          - date
+      - name: YEAR
+        expr: YEAR
+        data_type: INTEGER
+        description: Calendar year
+      - name: QUARTER
+        expr: QUARTER
+        data_type: INTEGER
+        description: Calendar quarter (1-4)
+      - name: MONTH
+        expr: MONTH
+        data_type: INTEGER
+        description: Month number (1-12)
+      - name: MONTH_NAME
+        expr: MONTH_NAME
+        data_type: STRING
+        description: Month name
+      - name: DAY_NAME
+        expr: DAY_NAME
+        data_type: STRING
+        description: Day of week name
+      - name: IS_WEEKEND
+        expr: IS_WEEKEND
+        data_type: BOOLEAN
+        description: Weekend flag
+      - name: FISCAL_YEAR
+        expr: FISCAL_YEAR
+        data_type: INTEGER
+        description: Fiscal year
+      - name: FISCAL_QUARTER
+        expr: FISCAL_QUARTER
+        data_type: INTEGER
+        description: Fiscal quarter
+    primary_key:
+      columns:
+        - DATE_SK
+
+  - name: DIM_SHIFT
+    base_table:
+      database: ONTOLOGY_DB
+      schema: MANUFACTURING_KG
+      table: DIM_SHIFT
+    description: "Shift dimension - production shifts"
+    dimensions:
+      - name: SHIFT_SK
+        expr: SHIFT_SK
+        data_type: INTEGER
+        description: Shift surrogate key
+      - name: SHIFT_NAME
+        expr: SHIFT_NAME
+        data_type: STRING
+        sample_values:
+          - Day
+          - Evening
+          - Night
+        description: Shift name
+        synonyms:
+          - shift
+    primary_key:
+      columns:
+        - SHIFT_SK
+
+relationships:
+  - name: telemetry_to_machine
+    left_table: FACT_MACHINE_TELEMETRY
+    right_table: DIM_MACHINE
+    relationship_columns:
+      - left_column: MACHINE_SK
+        right_column: MACHINE_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: telemetry_to_date
+    left_table: FACT_MACHINE_TELEMETRY
+    right_table: DIM_DATE
+    relationship_columns:
+      - left_column: DATE_SK
+        right_column: DATE_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: telemetry_to_shift
+    left_table: FACT_MACHINE_TELEMETRY
+    right_table: DIM_SHIFT
+    relationship_columns:
+      - left_column: SHIFT_SK
+        right_column: SHIFT_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: production_to_machine
+    left_table: FACT_PRODUCTION_RUN
+    right_table: DIM_MACHINE
+    relationship_columns:
+      - left_column: MACHINE_SK
+        right_column: MACHINE_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: production_to_material
+    left_table: FACT_PRODUCTION_RUN
+    right_table: DIM_MATERIAL
+    relationship_columns:
+      - left_column: MATERIAL_SK
+        right_column: MATERIAL_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: production_to_product
+    left_table: FACT_PRODUCTION_RUN
+    right_table: DIM_PRODUCT
+    relationship_columns:
+      - left_column: PRODUCT_SK
+        right_column: PRODUCT_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: production_to_date
+    left_table: FACT_PRODUCTION_RUN
+    right_table: DIM_DATE
+    relationship_columns:
+      - left_column: DATE_SK
+        right_column: DATE_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: production_to_shift
+    left_table: FACT_PRODUCTION_RUN
+    right_table: DIM_SHIFT
+    relationship_columns:
+      - left_column: SHIFT_SK
+        right_column: SHIFT_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: order_to_customer
+    left_table: FACT_ORDER
+    right_table: DIM_CUSTOMER
+    relationship_columns:
+      - left_column: CUSTOMER_SK
+        right_column: CUSTOMER_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: order_to_product
+    left_table: FACT_ORDER
+    right_table: DIM_PRODUCT
+    relationship_columns:
+      - left_column: PRODUCT_SK
+        right_column: PRODUCT_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: order_to_date
+    left_table: FACT_ORDER
+    right_table: DIM_DATE
+    relationship_columns:
+      - left_column: ORDER_DATE_SK
+        right_column: DATE_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: purchase_to_supplier
+    left_table: FACT_PURCHASE
+    right_table: DIM_SUPPLIER
+    relationship_columns:
+      - left_column: SUPPLIER_SK
+        right_column: SUPPLIER_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: purchase_to_material
+    left_table: FACT_PURCHASE
+    right_table: DIM_MATERIAL
+    relationship_columns:
+      - left_column: MATERIAL_SK
+        right_column: MATERIAL_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: purchase_to_date
+    left_table: FACT_PURCHASE
+    right_table: DIM_DATE
+    relationship_columns:
+      - left_column: ORDER_DATE_SK
+        right_column: DATE_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: quality_to_machine
+    left_table: FACT_QUALITY
+    right_table: DIM_MACHINE
+    relationship_columns:
+      - left_column: MACHINE_SK
+        right_column: MACHINE_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: quality_to_material
+    left_table: FACT_QUALITY
+    right_table: DIM_MATERIAL
+    relationship_columns:
+      - left_column: MATERIAL_SK
+        right_column: MATERIAL_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: quality_to_product
+    left_table: FACT_QUALITY
+    right_table: DIM_PRODUCT
+    relationship_columns:
+      - left_column: PRODUCT_SK
+        right_column: PRODUCT_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+  - name: quality_to_date
+    left_table: FACT_QUALITY
+    right_table: DIM_DATE
+    relationship_columns:
+      - left_column: DATE_SK
+        right_column: DATE_SK
+    join_type: left_outer
+    relationship_type: many_to_one
+
+verified_queries:
+  - name: oee_by_machine
+    question: "What is the average OEE by machine?"
+    sql: |
+      SELECT m.MACHINE_NAME, m.MACHINE_TYPE, AVG(t.OEE_PCT) as avg_oee, COUNT(*) as readings
+      FROM FACT_MACHINE_TELEMETRY t
+      JOIN DIM_MACHINE m ON t.MACHINE_SK = m.MACHINE_SK
+      GROUP BY m.MACHINE_NAME, m.MACHINE_TYPE
+      ORDER BY avg_oee DESC
+    verified_by: Manufacturing Analytics Model
+    verified_at: 1746200000
+
+  - name: scrap_by_machine_material
+    question: "Which machine and material combinations have the highest scrap rates?"
+    sql: |
+      SELECT m.MACHINE_NAME, mat.MATERIAL_NAME, SUM(r.SCRAP_QTY) as total_scrap, SUM(r.ACTUAL_QTY) as total_produced, ROUND(SUM(r.SCRAP_QTY)*100.0/NULLIF(SUM(r.ACTUAL_QTY),0), 2) as scrap_pct
+      FROM FACT_PRODUCTION_RUN r
+      JOIN DIM_MACHINE m ON r.MACHINE_SK = m.MACHINE_SK
+      JOIN DIM_MATERIAL mat ON r.MATERIAL_SK = mat.MATERIAL_SK
+      GROUP BY m.MACHINE_NAME, mat.MATERIAL_NAME
+      HAVING SUM(r.ACTUAL_QTY) > 0
+      ORDER BY scrap_pct DESC
+    verified_by: Manufacturing Analytics Model
+    verified_at: 1746200000
+
+  - name: revenue_by_customer
+    question: "Who are the top customers by order value?"
+    sql: |
+      SELECT c.CUSTOMER_NAME, c.REGION, c.CUSTOMER_TIER, SUM(o.LINE_TOTAL_USD) as total_revenue, COUNT(DISTINCT o.ORDER_NUMBER) as order_count
+      FROM FACT_ORDER o
+      JOIN DIM_CUSTOMER c ON o.CUSTOMER_SK = c.CUSTOMER_SK
+      GROUP BY c.CUSTOMER_NAME, c.REGION, c.CUSTOMER_TIER
+      ORDER BY total_revenue DESC
+      LIMIT 10
+    verified_by: Manufacturing Analytics Model
+    verified_at: 1746200000
+
+  - name: supplier_performance
+    question: "How are suppliers performing on delivery and quality?"
+    sql: |
+      SELECT s.SUPPLIER_NAME, s.COUNTRY, COUNT(*) as total_pos, SUM(CASE WHEN p.ON_TIME_FLAG THEN 1 ELSE 0 END) as on_time_count, ROUND(SUM(CASE WHEN p.ON_TIME_FLAG THEN 1 ELSE 0 END)*100.0/COUNT(*), 1) as on_time_pct, SUM(CASE WHEN p.QUALITY_RESULT = 'Pass' THEN 1 ELSE 0 END) as pass_count
+      FROM FACT_PURCHASE p
+      JOIN DIM_SUPPLIER s ON p.SUPPLIER_SK = s.SUPPLIER_SK
+      GROUP BY s.SUPPLIER_NAME, s.COUNTRY
+      ORDER BY on_time_pct DESC
+    verified_by: Manufacturing Analytics Model
+    verified_at: 1746200000
+
+  - name: defect_analysis
+    question: "What are the most common defect types and root causes?"
+    sql: |
+      SELECT q.DEFECT_TYPE, q.ROOT_CAUSE, m.MACHINE_NAME, COUNT(*) as defect_count, SUM(q.SCRAP_QTY) as total_scrap
+      FROM FACT_QUALITY q
+      JOIN DIM_MACHINE m ON q.MACHINE_SK = m.MACHINE_SK
+      WHERE q.RESULT = 'FAIL'
+      GROUP BY q.DEFECT_TYPE, q.ROOT_CAUSE, m.MACHINE_NAME
+      ORDER BY defect_count DESC
+      LIMIT 20
+    verified_by: Manufacturing Analytics Model
+    verified_at: 1746200000
